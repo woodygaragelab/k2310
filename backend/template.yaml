@@ -44,7 +44,7 @@ Globals:
             Headers:
               - X-Access-Key
             ReauthorizeEvery: 300
-    # 401/403 にも CORS ヘッダーを付ける（ないとブラウザには CORS エラーに見える）
+    # Add CORS headers to 401/403 too (otherwise the browser reports a CORS error)
     GatewayResponses:
       DEFAULT_4XX:
         ResponseParameters:
