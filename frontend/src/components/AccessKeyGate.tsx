@@ -47,7 +47,7 @@ export function AccessKeyGate({ children }: { children: ReactNode }) {
     <div className="modal-overlay">
       <form className="modal" onSubmit={handleSubmit}>
         <div className="modal-header">
-          <h2>合言葉を入力</h2>
+          <h2>合言葉を入力（現地町名のアルファベット表記9文字）</h2>
         </div>
         <div className="modal-body">
           <input
