@@ -11,11 +11,11 @@ const BUCKET = process.env.ATTACHMENT_BUCKET!
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type,X-Access-Key',
   'Content-Type': 'application/json',
 }
 
-// 添付ファイルへの短命な署名付きURLにリダイレクトする（<a href> で直接開ける）
+// 添付ファイルへの短命な署名付きURLを返す（認証ヘッダーが必要なため <a href> では直接呼べない）
 export const handler: APIGatewayProxyHandler = async (event) => {
   const id = event.pathParameters?.id
   if (!id) {
@@ -38,7 +38,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
       }),
       { expiresIn: 300 },
     )
-    return { statusCode: 302, headers: { ...CORS_HEADERS, Location: url }, body: '' }
+    return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ url }) }
   } catch (err) {
     console.error(err)
     return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Internal server error' }) }

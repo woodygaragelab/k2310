@@ -50,7 +50,7 @@ function json(res: http.ServerResponse, status: number, body: unknown) {
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type,X-Access-Key',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
   })
   res.end(data)
@@ -62,7 +62,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,X-Access-Key',
       'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     })
     res.end()
@@ -148,8 +148,22 @@ const server = http.createServer((req, res) => {
     return json(res, 200, { uploadUrl: `http://localhost:${PORT}/uploads/${key}`, key })
   }
 
-  // PUT /uploads/:key
+  // GET /uploads/:key (本番の S3 署名付きURL相当)
   const uploadMatch = url.pathname.match(/^\/uploads\/(equipment\/[\w-]+)$/)
+  if (req.method === 'GET' && uploadMatch) {
+    const file = uploads[uploadMatch[1]]
+    if (!file) return json(res, 404, { error: 'Not found' })
+    const name = url.searchParams.get('name') ?? 'file'
+    res.writeHead(200, {
+      'Content-Type': file.contentType,
+      'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(name)}`,
+      'Access-Control-Allow-Origin': '*',
+    })
+    res.end(file.data)
+    return
+  }
+
+  // PUT /uploads/:key
   if (req.method === 'PUT' && uploadMatch) {
     const chunks: Buffer[] = []
     req.on('data', chunk => chunks.push(chunk))
@@ -169,13 +183,9 @@ const server = http.createServer((req, res) => {
     const attachment = equipmentStore[attachmentMatch[1]]?.attachment
     const file = attachment && uploads[attachment.key]
     if (!attachment || !file) return json(res, 404, { error: 'Not found' })
-    res.writeHead(200, {
-      'Content-Type': file.contentType,
-      'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(attachment.name)}`,
-      'Access-Control-Allow-Origin': '*',
+    return json(res, 200, {
+      url: `http://localhost:${PORT}/uploads/${attachment.key}?name=${encodeURIComponent(attachment.name)}`,
     })
-    res.end(file.data)
-    return
   }
 
   // POST /equipment

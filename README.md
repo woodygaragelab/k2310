@@ -48,6 +48,14 @@ sam deploy --guided    # 初回は --guided でパラメータ設定
 
 デプロイ後、Outputs に表示される `ApiUrl` をコピー。
 
+### 認証（合言葉）
+
+API は共有の合言葉で保護されています（Lambda Authorizer が `X-Access-Key` ヘッダーを照合）。
+
+- `sam deploy` のパラメータ `AccessKey`（8文字以上）に合言葉を設定する。変更したい場合は値を変えて再デプロイ。
+- フロントは初回アクセス時に合言葉を入力させ、ブラウザの localStorage に保存する。
+- ローカル開発（`npm run dev`）のサーバーは認証を検証しないので、入力画面では任意の文字列で通る。
+
 ### フロントエンドデプロイ
 
 ```bash

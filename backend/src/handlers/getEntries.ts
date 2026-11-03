@@ -7,7 +7,7 @@ const TABLE = process.env.TABLE_NAME!
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type,X-Access-Key',
   'Content-Type': 'application/json',
 }
 

@@ -10,7 +10,7 @@ const VALID_STATUSES = ['使用可能', '貸出中', '修理中', '廃棄予定'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type,X-Access-Key',
   'Content-Type': 'application/json',
 }
 

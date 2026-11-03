@@ -14,6 +14,11 @@ Parameters:
     Type: String
     Default: main
     Description: Branch to deploy
+  AccessKey:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Shared passphrase required in the X-Access-Key header
 
 Globals:
   Function:
@@ -26,10 +31,37 @@ Globals:
   Api:
     Cors:
       AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
-      AllowHeaders: "'Content-Type'"
+      AllowHeaders: "'Content-Type,X-Access-Key'"
       AllowOrigin: "'*'"
+    Auth:
+      DefaultAuthorizer: AccessKeyAuthorizer
+      AddDefaultAuthorizerToCorsPreflight: false
+      Authorizers:
+        AccessKeyAuthorizer:
+          FunctionArn: !GetAtt AuthorizerFunction.Arn
+          FunctionPayloadType: REQUEST
+          Identity:
+            Headers:
+              - X-Access-Key
+            ReauthorizeEvery: 300
+    # 401/403 にも CORS ヘッダーを付ける（ないとブラウザには CORS エラーに見える）
+    GatewayResponses:
+      DEFAULT_4XX:
+        ResponseParameters:
+          Headers:
+            Access-Control-Allow-Origin: "'*'"
+            Access-Control-Allow-Headers: "'Content-Type,X-Access-Key'"
 
 Resources:
+  AuthorizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: dist/
+      Handler: handlers/authorizer.handler
+      Environment:
+        Variables:
+          ACCESS_KEY: !Ref AccessKey
+
   ReservationsTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain

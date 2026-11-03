@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import type { EquipmentItem, EquipmentAttachment } from '../types'
-import { equipmentAttachmentUrl, uploadEquipmentAttachment } from '../api/client'
+import { openEquipmentAttachment, uploadEquipmentAttachment } from '../api/client'
 import './NameModal.css'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -142,7 +142,15 @@ export function EquipmentModal({ item, defaultCategory, onSave, onDelete, onClos
             <div className="attachment-row">
               {attachment && (
                 item && attachment.key === item.attachment?.key ? (
-                  <a className="attachment-link" href={equipmentAttachmentUrl(item.id)} target="_blank" rel="noreferrer">
+                  <a
+                    className="attachment-link"
+                    href="#"
+                    onClick={e => {
+                      e.preventDefault()
+                      setUploadError('')
+                      openEquipmentAttachment(item.id).catch(() => setUploadError('ファイルを開けませんでした'))
+                    }}
+                  >
                     {attachment.name}
                   </a>
                 ) : (
