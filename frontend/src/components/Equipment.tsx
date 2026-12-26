@@ -41,7 +41,7 @@ export function Equipment({ category }: { category?: string }) {
         <thead>
           <tr>
             <th>{nameLabel}</th>
-            <th>保管場所</th>
+            {!isGuide && <th>保管場所</th>}
             <th>備考</th>
           </tr>
         </thead>
@@ -49,7 +49,7 @@ export function Equipment({ category }: { category?: string }) {
           {filtered.map(item => (
             <tr key={item.id} onClick={() => setModalState({ open: true, item })} className="equipment-row">
               <td className="equipment-name">{item.name}</td>
-              <td>{item.location}</td>
+              {!isGuide && <td>{item.location}</td>}
               <td className="equipment-notes">{isGuide ? item.notes : truncate(item.notes ?? '', 15)}</td>
             </tr>
           ))}
