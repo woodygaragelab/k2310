@@ -14,6 +14,8 @@ export function Equipment({ category }: { category?: string }) {
   const [modalState, setModalState] = useState<{ open: boolean; item?: EquipmentItem }>({ open: false })
 
   const [query, setQuery] = useState('')
+  const isGuide = category === 'ガイド'
+  const nameLabel = isGuide ? 'タイトル' : '備品名'
 
   if (loading) return <div className="equipment-wrapper"><p className="equipment-placeholder">読み込み中...</p></div>
   if (error) return <div className="equipment-wrapper"><p className="equipment-error">{error}</p></div>
@@ -29,16 +31,16 @@ export function Equipment({ category }: { category?: string }) {
         <input
           className="equipment-search"
           type="search"
-          placeholder="備品名・備考で検索"
+          placeholder={`${nameLabel}・備考で検索`}
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
         <button className="equipment-add-btn" onClick={() => setModalState({ open: true })}>追加</button>
       </div>
-      <table className="equipment-table">
+      <table className={`equipment-table ${isGuide ? 'equipment-table--guide' : ''}`}>
         <thead>
           <tr>
-            <th>備品名</th>
+            <th>{nameLabel}</th>
             <th>保管場所</th>
             <th>備考</th>
           </tr>
@@ -48,7 +50,7 @@ export function Equipment({ category }: { category?: string }) {
             <tr key={item.id} onClick={() => setModalState({ open: true, item })} className="equipment-row">
               <td className="equipment-name">{item.name}</td>
               <td>{item.location}</td>
-              <td className="equipment-notes">{truncate(item.notes ?? '', 15)}</td>
+              <td className="equipment-notes">{isGuide ? item.notes : truncate(item.notes ?? '', 15)}</td>
             </tr>
           ))}
         </tbody>

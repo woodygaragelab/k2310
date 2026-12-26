@@ -92,3 +92,14 @@
   font-size: 0.85rem;
   max-width: 220px;
 }
+
+.equipment-table--guide td {
+  vertical-align: top;
+}
+
+.equipment-table--guide .equipment-notes {
+  width: 60%;
+  max-width: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

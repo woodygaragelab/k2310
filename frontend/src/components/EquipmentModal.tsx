@@ -27,6 +27,8 @@ export function EquipmentModal({ item, defaultCategory, onSave, onDelete, onClos
   const [uploadError, setUploadError] = useState('')
   const nameRef = useRef<HTMLInputElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const isGuide = defaultCategory === 'ガイド'
+  const nameLabel = isGuide ? 'タイトル' : '備品名'
 
   useEffect(() => {
     nameRef.current?.focus()
@@ -68,19 +70,19 @@ export function EquipmentModal({ item, defaultCategory, onSave, onDelete, onClos
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{item ? '備品を編集' : '備品を追加'}</h2>
+          <h2>{`${isGuide ? 'ガイド' : '備品'}を${item ? '編集' : '追加'}`}</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">備品名</label>
+            <label className="form-label">{nameLabel}</label>
             <input
               ref={nameRef}
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="備品名を入力"
+              placeholder={`${nameLabel}を入力`}
               className="name-input"
             />
           </div>
